@@ -45,6 +45,9 @@ export const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'iletisim@mevzuatkibri
 /** The site's Facebook page — linked from the footer and listed as `sameAs` in the Organization JSON-LD. */
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61594094134559';
 
+/** The site's Instagram account — linked from the footer and listed as `sameAs` in the Organization JSON-LD. */
+export const INSTAGRAM_URL = 'https://www.instagram.com/mevzuatkibris/';
+
 /**
  * Preview and non-production deployments are not indexed (spec 8.4).
  * Every environment other than Vercel production is noindex.
