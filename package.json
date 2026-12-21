@@ -33,6 +33,7 @@
     "db:reset": "tsx scripts/migrate/index.ts --reset && tsx scripts/seed/index.ts"
   },
   "dependencies": {
+    "@sentry/nextjs": "^10.78.2",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.38.3",
     "lucide-react": "^0.469.0",

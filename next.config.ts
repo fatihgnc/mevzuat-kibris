@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs/config';
 import type { NextConfig } from 'next';
 
 import { OLD_RECORD_SLUGS } from './src/lib/seo/old-slugs';
@@ -128,4 +129,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/*
+ * Source maps are uploaded only when SENTRY_AUTH_TOKEN (with SENTRY_ORG and
+ * SENTRY_PROJECT) is set at build time; without it the build still succeeds and
+ * stack traces stay minified. Maps are deleted after upload so they are never
+ * served to visitors.
+ */
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN, deleteSourcemapsAfterUpload: true },
+  telemetry: false,
+});

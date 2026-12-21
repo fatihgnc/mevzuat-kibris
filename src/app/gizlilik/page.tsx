@@ -33,6 +33,15 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section heading="Hata kayıtları">
+        <p className="m-0">
+          Bir sayfa hata verdiğinde hatanın teknik ayrıntılarını (hata mesajı, sayfa adresi,
+          tarayıcı ve işletim sistemi türü) Sentry hata izleme hizmetine gönderiyoruz. Sentry bu
+          sırada isteğin geldiği IP adresini de kaydedebilir; çerez gönderilmiyor. Bu kayıtlar
+          yalnızca hataları bulup düzeltmek için kullanılıyor.
+        </p>
+      </Section>
+
       <Section heading="Kayıtlardaki kişi adları">
         <p className="m-0">
           Resmî Gazete atama kararnameleri ve sınav sonuç listeleri gibi kişi adı içeren kayıtlar

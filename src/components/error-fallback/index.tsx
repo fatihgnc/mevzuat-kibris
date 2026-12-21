@@ -1,5 +1,6 @@
 'use client';
 
+import * as Sentry from '@sentry/nextjs';
 import { useEffect, useState } from 'react';
 
 import { isChunkLoadError, reloadOnce, reportClientError } from '@/lib/client-error';
@@ -31,6 +32,8 @@ export function ErrorFallback({
   const [show, setShow] = useState(false);
 
   useEffect(() => {
+    // Error boundaries swallow the exception, so Sentry's global handler never sees it.
+    Sentry.captureException(error, { tags: { boundary: kind, chunk: isChunkLoadError(error) } });
     reportClientError(error, kind);
     const reloading =
       isChunkLoadError(error) && reloadOnce(sessionStorageOrNull(), Date.now(), () => window.location.reload());
