@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { YearNav } from '@/components/year-nav';
 import { listIssuesByYear, listYears, yearTextQuality } from '@/lib/db/queries/issues';
-import { ARCHIVE_START_YEAR } from '@/lib/seo/config';
+import { parseYearSegment } from '@/lib/seo/issue-params';
 import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { formatDateLong } from '@/lib/text/dates';
@@ -24,6 +24,8 @@ type Props = { params: Promise<{ yil: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { yil } = await params;
+  if (parseYearSegment(yil) === null) return { title: 'Yıl bulunamadı' };
+
   return buildMetadata({
     title: yil + ' yılı Resmî Gazete sayıları',
     description:
@@ -35,8 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function IssueYearPage({ params }: Props) {
   const { yil } = await params;
-  const year = Number(yil);
-  if (!Number.isInteger(year) || year < ARCHIVE_START_YEAR) notFound();
+  const year = parseYearSegment(yil);
+  if (year === null) notFound();
 
   const [issues, allYears, quality] = await Promise.all([
     listIssuesByYear(year),
