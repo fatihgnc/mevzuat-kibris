@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Source_Sans_3 } from 'next/font/google';
+import { Hanken_Grotesk } from 'next/font/google';
 import { Suspense } from 'react';
 import Script from 'next/script';
 
@@ -18,9 +18,9 @@ import '@/styles/globals.css';
  * fonts.googleapis.com. With `display: swap` the text is visible on first paint and
  * LCP does not wait on the font.
  */
-const sans = Source_Sans_3({
+const sans = Hanken_Grotesk({
+  // The variable file: every weight the site uses comes from one download.
   subsets: ['latin-ext'],
-  weight: ['300', '400', '500', '600', '700'],
   display: 'swap',
   variable: '--font-sans',
 });

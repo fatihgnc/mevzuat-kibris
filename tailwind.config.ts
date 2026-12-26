@@ -136,7 +136,7 @@ const config: Config = {
         // Arama: filtre rayı + sonuçlar
         search: '210px 1fr',
         // Konu ve varlık akışı: filtre rayı + akış.
-        feed: '190px 1fr',
+        feed: '210px 1fr',
       },
     },
   },

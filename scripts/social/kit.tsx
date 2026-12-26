@@ -29,7 +29,7 @@ export type Theme = 'teal' | 'paper';
 const FONT_DIR = path.join(__dirname, '..', '..', 'src', 'assets', 'fonts');
 
 /**
- * Source Sans 3, the site's own face. Fontsource splits it into latin and latin-ext
+ * Source Sans 3, the site's face until December 2026. Fontsource splits it into latin and latin-ext
  * subsets. Satori keeps only one font per name and weight, so latin-ext is registered
  * under its own name and listed as the fallback family — that is where ş and İ live.
  */

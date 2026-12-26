@@ -34,7 +34,7 @@ const ACCENT = '#F2C14E';
  * The home page, record pages and calculators all go through here — three hand-copied
  * layouts had already started to drift apart.
  *
- * Set in Source Sans 3 from src/assets/fonts (see og-fonts.ts); nothing is fetched
+ * Set in Hanken Grotesk from src/assets/fonts (see og-fonts.ts); nothing is fetched
  * from the network.
  */
 export function ogCard({ kicker, heading, summary, footer, headingSize }: OgCardInput) {
