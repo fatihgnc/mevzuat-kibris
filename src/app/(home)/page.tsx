@@ -9,7 +9,7 @@ import { SearchBox } from "@/components/search-box";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StatusBar } from "@/components/status-bar";
-import { TopSearchCard } from "@/components/top-search-card";
+import { TopReadCard } from "@/components/top-read-card";
 import { TopicStrip } from "@/components/topic-strip";
 import {
   listRecords,
@@ -21,7 +21,7 @@ import { archiveCoverage, coverageShort } from "@/lib/db/queries/coverage";
 import { RSS_ALTERNATE } from "@/lib/seo/metadata";
 import { ARCHIVE_START_YEAR, SITE_NAME } from "@/lib/seo/config";
 import { formatCount } from "@/lib/db/queries/shared";
-import { googleTopRecords } from "@/lib/gsc/top-records";
+import { topReadRecords } from "@/lib/top-read/top-records";
 import { latestIssueDay } from "@/lib/db/queries/issues";
 import { formatDateLong } from "@/lib/text/dates";
 import { formatIssueNumbers } from "@/lib/text/issue-numbers";
@@ -120,7 +120,7 @@ export default async function HomePage() {
     .toISOString()
     .slice(0, 10);
 
-  const [status, recent, counts, institutions, coverage, recentVacancies, googleTop, latestDay] =
+  const [status, recent, counts, institutions, coverage, recentVacancies, topRead, latestDay] =
     await Promise.all([
       siteStatus(),
       listRecords({ limit: 6 }),
@@ -128,7 +128,7 @@ export default async function HomePage() {
       topEntities("institution", 20),
       archiveCoverage(),
       listRecords({ topic: "munhal", baslangic: thirtyDaysAgo, limit: 10 }),
-      googleTopRecords(5),
+      topReadRecords(5),
       latestIssueDay(),
     ]);
 
@@ -255,7 +255,7 @@ export default async function HomePage() {
             </section>
 
             {/* Phone: before the topics, for the same reason as the vacancies card above. */}
-            <TopSearchCard items={googleTop} className="mt-9 lg:hidden" />
+            <TopReadCard items={topRead} className="mt-9 lg:hidden" />
 
             <section className="mt-9">
               <h2 className="border-b border-line pb-3 text-md font-semibold text-ink">
@@ -300,7 +300,7 @@ export default async function HomePage() {
 
               <RecentVacanciesCard records={recentVacancies} className="hidden lg:block" />
 
-              <TopSearchCard items={googleTop} className="hidden lg:block" />
+              <TopReadCard items={topRead} className="hidden lg:block" />
 
               <div className="hidden flex-col gap-2.5 border-t border-line pt-4 text-sm leading-[1.5] text-ink-muted lg:flex">
                 <span>

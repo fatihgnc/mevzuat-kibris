@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
 
-import { googleTopRecords } from '@/lib/gsc/top-records';
+import { topReadRecords } from '@/lib/top-read/top-records';
 
 /**
- * The home page's "En çok arananlar" list, for the card to refetch when the
- * prerendered page came out without it (see googleTopRecords).
+ * The home page's "En çok okunanlar" list, for the card to refetch when the
+ * prerendered page came out without it (see topReadRecords).
  *
- * An empty answer is cached only briefly, so a Search Console outage does not
+ * An empty answer is cached only briefly, so a Cloudflare outage does not
  * pin an empty card at the edge; a real list is cached like the data behind it.
  */
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const items = await googleTopRecords(5);
+  const items = await topReadRecords(5);
 
   return NextResponse.json(items, {
     headers: {
