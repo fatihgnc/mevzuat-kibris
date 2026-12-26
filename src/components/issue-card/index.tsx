@@ -12,7 +12,17 @@ interface IssueCardProps {
   className?: string;
 }
 
-/** The "latest published issue" card in the home page side column (artboard 1d). */
+/**
+ * The nameplate's serif. A system stack on purpose: two words and a number do
+ * not justify a second webfont, and the site downloads exactly one family.
+ */
+const SERIF = "font-[Georgia,'Times_New_Roman',serif]";
+
+/**
+ * The "latest published issue" card in the home page side column, set like a
+ * newspaper's nameplate: the title between a heavy and a hairline rule, a
+ * dateline under it, then the issue number as the headline.
+ */
 export function IssueCard({
   year,
   number,
@@ -22,28 +32,41 @@ export function IssueCard({
   className,
 }: IssueCardProps) {
   return (
-    <div className={cn('rounded-md border border-line bg-surface-muted p-[18px]', className)}>
-      <div className="mb-2 text-base font-semibold uppercase tracking-wide text-ink">
-        Son yayımlanan sayı
+    <section
+      aria-label="Son yayımlanan sayı"
+      className={cn(
+        'rounded-md border border-line bg-surface px-[18px] pb-3.5 pt-4 text-center',
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          SERIF,
+          'border-b border-t-[3px] border-ink pb-1.5 pt-[7px] text-[1.3125rem] font-bold leading-[1.3] text-ink',
+        )}
+      >
+        Resmî Gazete
       </div>
-      <div className="text-3xl font-semibold text-ink">
-        {number}. sayı <span className="text-lg font-normal text-ink-muted">— {recordCount} kayıt işlendi</span>
-      </div>
-      <div className="mt-0.5 text-md text-ink-body">
+      <div className="flex justify-between gap-3 border-b border-ink px-px py-[5px] text-sm text-ink-body">
+        <span>Son sayı</span>
         <time dateTime={publishedAt}>{formatDateLong(publishedAt)}</time>
       </div>
-      <div className="mt-3.5 flex flex-col gap-1">
-        <Link href={'/sayilar/' + year + '/' + number} className="text-base font-semibold">
-          Sayıdaki kayıtlar
+
+      <div className={cn(SERIF, 'mt-[18px] text-[3.25rem] leading-none text-ink')}>{number}</div>
+      <div className="mt-1.5 text-base text-ink-muted">Bu sayıda {recordCount} kayıt var</div>
+
+      <div className="mt-4 flex justify-between gap-3 border-t border-line pt-[11px] text-base">
+        <Link href={'/sayilar/' + year + '/' + number} className="font-semibold">
+          Kayıtları gör
         </Link>
         {/*
          * The PDF points at the original source, not at us — we do not store PDFs
          * (spec 3.6). rel="noopener" because it is an external link.
          */}
-        <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="text-base">
-          Resmî kaynak
+        <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+          Resmî PDF
         </a>
       </div>
-    </div>
+    </section>
   );
 }
