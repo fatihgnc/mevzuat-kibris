@@ -92,20 +92,6 @@ function toolItems() {
   }));
 }
 
-/**
- * "Diğer hizmetler" menüsü — bağımsız kardeş sitelere giden bağlantılar.
- * Footer'daki "Diğer hizmetlerimiz" bölümüyle aynı liste, başlıkta da erişilebilir olsun diye.
- */
-const OTHER_SERVICE_ITEMS = [
-  { href: 'https://acikeczanevarmi.com', label: 'KKTC Nöbetçi Eczaneler', external: true },
-];
-
-/*
- * "Diğer hizmetler" mobil menüye EKLENMEZ -- 1060px altında yalnızca footer'dan
- * erişilebilir. Başlıktaki dropdown zaten `min-[1060px]:block` ile o eşiğin
- * altında hiç render edilmiyor (bkz. NavDropdown); mobil menü listesine
- * eklemek bu davranışı tekrar açardı.
- */
 const NAV_WITH_TOOLS: Array<{ href: string; label: string; isNew?: boolean }> = [
   /*
    * The two topics most visits are for, first. On a phone the home page used to
@@ -216,7 +202,6 @@ export function SiteHeader({ query = '', className }: SiteHeaderProps) {
               items={tools}
             />
             {NAV.filter((item) => item.href !== '/konu/munhal').map(navLink)}
-            <NavDropdown label="Diğer hizmetler" items={OTHER_SERVICE_ITEMS} />
           </div>
         </nav>
 

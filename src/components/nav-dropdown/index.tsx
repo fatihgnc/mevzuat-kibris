@@ -10,8 +10,6 @@ export interface NavDropdownItem {
   label: string;
   /** Menüde adın altındaki tek satır. */
   description?: string;
-  /** Siteden çıkan bağlantılar için: yeni sekmede açılan sade <a>, next/link değil. */
-  external?: boolean;
   /** Shows the "Yeni" badge; decided on the server so the client renders the same markup. */
   isNew?: boolean;
 }
@@ -151,25 +149,13 @@ export function NavDropdown({
               );
               return (
                 <li key={item.href}>
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={close}
-                      className="block px-4 py-2 no-underline hover:bg-surface-hover hover:no-underline"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      onClick={close}
-                      className="block px-4 py-2 no-underline hover:bg-surface-hover hover:no-underline"
-                    >
-                      {content}
-                    </Link>
-                  )}
+                  <Link
+                    href={item.href}
+                    onClick={close}
+                    className="block px-4 py-2 no-underline hover:bg-surface-hover hover:no-underline"
+                  >
+                    {content}
+                  </Link>
                 </li>
               );
             })}

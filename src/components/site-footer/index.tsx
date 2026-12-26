@@ -159,25 +159,6 @@ export function SiteFooter({
             </ul>
           </nav>
 
-          <nav aria-labelledby="footer-diger-hizmetler">
-            <h2 id="footer-diger-hizmetler" className="mb-3 text-lg font-semibold text-ink">
-              Diğer hizmetlerimiz
-            </h2>
-            <ul className="flex flex-col gap-2 text-base">
-              <li>
-                {/* Leaves the site — new tab, noopener (see the Fatih Genç link below). */}
-                <a
-                  href="https://acikeczanevarmi.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink-body no-underline hover:text-accent hover:no-underline"
-                >
-                  KKTC Nöbetçi Eczaneler
-                </a>
-              </li>
-            </ul>
-          </nav>
-
           <nav aria-labelledby="footer-sosyal">
             <h2 id="footer-sosyal" className="mb-3 text-lg font-semibold text-ink">
               Sosyal medya
