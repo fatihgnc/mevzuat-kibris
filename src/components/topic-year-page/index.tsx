@@ -92,7 +92,7 @@ export async function TopicYearPage({
             records={records}
             hideTopic
             showDeadline={konu === 'munhal' || konu === 'ihale'}
-            adSlotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED}
+            promo={{ key: 'konu:' + konu + ':' + year, topics: [konu] }}
             emptyMessage={year + ' yılında bu konuda kayıt bulunamadı.'}
           />
         </div>

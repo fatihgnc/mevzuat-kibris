@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { AdSlot } from "@/components/ad-slot";
 import { IssueCard } from "@/components/issue-card";
+import { PromoCard } from "@/components/promo-card";
 import { RecordCard } from "@/components/record-card";
 import { RecentVacanciesCard } from "@/components/vacancy-card";
 import { SearchBox } from "@/components/search-box";
@@ -275,11 +275,7 @@ export default async function HomePage() {
               <TopicStrip counts={counts} />
             </section>
 
-            <AdSlot
-              kind="in-article"
-              slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME}
-              className="mt-10"
-            />
+            <PromoCard placement="home" context={{ key: "home" }} className="mt-10" />
           </div>
 
           {/*

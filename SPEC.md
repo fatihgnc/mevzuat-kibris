@@ -1062,7 +1062,12 @@ Bunlar spec'in başka yerlerinde de geçiyor, burada gerekçesiyle toplanıyor:
 - **Görsel yok.** Metin ürünü olduğu için bant genişliği doğal olarak düşük. `opengraph-image` dışında raster görsel kullanılmaz.
 - **Ingest GitHub Actions'ta**, Vercel'de değil. Ağır iş (indirme, OCR) faturasız runner'da çalışır.
 
-### 14.4 AdSense yerleşimi
+### 14.4 Reklam yerleşimi
+
+> **Güncelleme (2026-12-26):** AdSense hesabı kalıcı olarak kapandığı için kullanılmıyor.
+> Aynı yerlerde `src/lib/promos.ts` içindeki kendi ürünlerimiz çıkıyor. Yerleşim
+> kuralları geçerli; tek istisna, 1536 pikselden geniş ekranlarda sayfanın solundaki
+> dikey kart (`promo-rail`), bu ilk ekranda da görünür. Script, `ads.txt` ve ayrılmış kutu maddeleri artık geçersiz.
 
 | Konum                              | Format             | Kural                         |
 | ---------------------------------- | ------------------ | ----------------------------- |

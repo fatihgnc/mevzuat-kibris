@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { PromoCard } from '@/components/promo-card';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { articleAnchorId } from '@/components/tool-page/linkify-articles';
@@ -68,6 +69,12 @@ export function ToolPage({ tool, children }: { tool: Tool; children: React.React
 
         <LegalBasisCard tool={tool} />
         <LimitationsFooter tool={tool} />
+
+        <PromoCard
+          placement="tool"
+          context={{ key: tool.slug, tool: tool.slug }}
+          className="mt-12"
+        />
 
         <nav aria-labelledby="diger-araclar" className="mt-12 border-t border-line pt-6">
           {related.length ? (

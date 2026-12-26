@@ -46,24 +46,11 @@ function clampLeft(left: number, width: number): number {
   return Math.min(Math.max(left, 8), Math.max(8, window.innerWidth - width - 8));
 }
 
-/** Keeps a box of the given height between the sticky header and the bottom edge (or an anchor ad). */
-function clampTop(top: number, height: number, adOffset: number): number {
+/** Keeps a box of the given height between the sticky header and the bottom edge. */
+function clampTop(top: number, height: number): number {
   const min = headerHeight() + 8;
-  const max = window.innerHeight - height - 16 - adOffset;
+  const max = window.innerHeight - height - 16;
   return Math.min(Math.max(top, min), Math.max(min, max));
-}
-
-/**
- * Finds a displayed AdSense bottom anchor ad and returns how much of the bottom
- * of the viewport it covers, so the tab can sit above it instead of on it.
- */
-function anchorAdOffset(): number {
-  const ad = document.querySelector<HTMLElement>('ins.adsbygoogle[data-anchor-status="displayed"]');
-  if (!ad) return 0;
-  const rect = ad.getBoundingClientRect();
-  // A top anchor does not concern a tab near the bottom.
-  if (rect.top < window.innerHeight / 2) return 0;
-  return Math.max(0, window.innerHeight - rect.top);
 }
 
 /**
@@ -92,7 +79,6 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
   const [website, setWebsite] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
-  const [adOffset, setAdOffset] = useState(0);
 
   /** Null until the reader has moved the tab; it then sits where they left it. Phone: top. */
   const [tabTop, setTabTop] = useState<number | null>(null);
@@ -133,18 +119,6 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
     }
   }, []);
 
-  // The anchor ad is injected by a script we do not control, whenever it likes.
-  useEffect(() => {
-    const update = () => setAdOffset(anchorAdOffset());
-    update();
-    const timer = window.setInterval(update, 2000);
-    window.addEventListener('resize', update);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
   useEffect(() => {
     if (!open) return;
     emailRef.current?.focus({ preventScroll: true });
@@ -167,7 +141,7 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
       left: clampLeft(tab.right - PANEL_WIDTH_PX, PANEL_WIDTH_PX),
       bottom: window.innerHeight - tab.top + 8,
     });
-  }, [open, tabLeft, adOffset]);
+  }, [open, tabLeft]);
 
   function close() {
     setOpen(false);
@@ -329,7 +303,7 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
           }
 
           if (phone) {
-            const top = clampTop(event.clientY - g.grabOffset, tabHeight(), adOffset);
+            const top = clampTop(event.clientY - g.grabOffset, tabHeight());
             draggedPos.current = top / window.innerHeight;
             setTabTop(draggedPos.current);
           } else {
@@ -346,10 +320,9 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
         data-dragging={dragging || undefined}
         style={
           {
-            '--tab-bottom': TAB_DEFAULT_BOTTOM_PX + adOffset + 'px',
+            '--tab-bottom': TAB_DEFAULT_BOTTOM_PX + 'px',
             '--tab-top':
-              tabTop == null ? undefined : clampTop(tabTop * window.innerHeight, tabHeight(), adOffset) + 'px',
-            '--tab-dbottom': adOffset + 'px',
+              tabTop == null ? undefined : clampTop(tabTop * window.innerHeight, tabHeight()) + 'px',
             '--tab-left':
               tabLeft == null ? undefined : clampLeft(tabLeft * window.innerWidth, tabWidth()) + 'px',
           } as React.CSSProperties
@@ -362,7 +335,7 @@ export function ContactWidget({ contactEmail }: { contactEmail: string }) {
           /*
            * Desktop: a teal tab standing on the bottom edge of the window.
            */
-          'md:bottom-[var(--tab-dbottom)] md:gap-2 md:rounded-t-lg md:bg-accent md:px-4 md:py-2.5 md:text-accent-ink ' +
+          'md:bottom-0 md:gap-2 md:rounded-t-lg md:bg-accent md:px-4 md:py-2.5 md:text-accent-ink ' +
           'md:animate-tab-rise md:motion-reduce:animate-none md:hover:bg-accent-hover ' +
           (tabLeft == null ? 'md:right-[24px] ' : 'md:left-[var(--tab-left)] ') +
           /*

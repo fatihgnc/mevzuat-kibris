@@ -205,7 +205,7 @@ export async function EntityPage({
             <div className="mt-6">
               <RecordList
                 records={records}
-                adSlotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED}
+                promo={{ key: kind + ':' + slug }}
                 emptyMessage="Bu sayfada kayıt yok."
               />
             </div>

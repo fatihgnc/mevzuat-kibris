@@ -1,5 +1,6 @@
-import { AdSlot } from '@/components/ad-slot';
+import { PromoCard } from '@/components/promo-card';
 import { RecordCard } from '@/components/record-card';
+import type { PromoContext } from '@/lib/promos';
 import type { RecordListItem } from '@/types/record';
 
 interface RecordListProps {
@@ -10,10 +11,10 @@ interface RecordListProps {
   highlightQuery?: string;
   /**
    * The in-feed ad goes after the 5th result, one per page (spec 14.4). If the list
-   * is shorter than five, no ad is emitted at all — putting an ad among three
-   * results strains both the user and AdSense policy.
+   * has five records or fewer, no ad is emitted at all: among three results it
+   * would crowd out the results. Left out, the list carries no ad.
    */
-  adSlotId?: string;
+  promo?: PromoContext;
   emptyMessage?: string;
 }
 
@@ -23,7 +24,7 @@ export function RecordList({
   showDeadline,
   variant,
   highlightQuery,
-  adSlotId,
+  promo,
   emptyMessage,
 }: RecordListProps) {
   if (!records.length) {
@@ -32,9 +33,9 @@ export function RecordList({
     ) : null;
   }
 
-  const showAd = Boolean(adSlotId) && records.length > 5;
-  const head = showAd ? records.slice(0, 5) : records;
-  const tail = showAd ? records.slice(5) : [];
+  const showPromo = Boolean(promo) && records.length > 5;
+  const head = showPromo ? records.slice(0, 5) : records;
+  const tail = showPromo ? records.slice(5) : [];
 
   return (
     <div className="flex flex-col">
@@ -49,7 +50,7 @@ export function RecordList({
         />
       ))}
 
-      {showAd ? <AdSlot kind="in-feed" slotId={adSlotId} /> : null}
+      {showPromo && promo ? <PromoCard placement="feed" context={promo} className="my-4" /> : null}
 
       {tail.map((record) => (
         <RecordCard

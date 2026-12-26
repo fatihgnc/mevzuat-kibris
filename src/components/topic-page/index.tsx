@@ -338,7 +338,7 @@ export async function TopicPage({
               records={records}
               hideTopic
               showDeadline={supportsDeadline}
-              adSlotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_FEED}
+              promo={{ key: 'konu:' + konu, topics: [konu] }}
               emptyMessage={
                 applied || baslangic || bitis || tur.length || publisher || kind
                   ? `Seçtiğiniz filtrelere uyan ${topic.noun} bulunamadı. Filtreleri değiştirmeyi ya da temizlemeyi deneyin.`

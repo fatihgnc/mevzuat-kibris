@@ -3,11 +3,11 @@ import { Source_Sans_3 } from 'next/font/google';
 import { Suspense } from 'react';
 import Script from 'next/script';
 
-import { AdsenseLoader } from '@/components/adsense-loader';
 import { ContactWidget } from '@/components/contact-widget';
+import { PromoRail } from '@/components/promo-rail';
 import { RouteProgress } from '@/components/route-progress';
 import { DEFAULT_METADATA, RSS_ALTERNATE } from '@/lib/seo/metadata';
-import { ADSENSE_CLIENT, CONTACT_EMAIL, IS_PRODUCTION_DEPLOY, SITE_URL } from '@/lib/seo/config';
+import { CONTACT_EMAIL, IS_PRODUCTION_DEPLOY, SITE_URL } from '@/lib/seo/config';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo/json-ld';
 
 import '@/styles/globals.css';
@@ -45,12 +45,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   ...DEFAULT_METADATA,
   alternates: { types: RSS_ALTERNATE },
-  /*
-   * Google's own site-ownership tag. The AdSense loader is no longer in the
-   * server HTML (it is injected per visit, see AdsenseLoader), so this meta
-   * tag is what AdSense's site check finds instead.
-   */
-  ...(ADSENSE_CLIENT ? { other: { 'google-adsense-account': ADSENSE_CLIENT } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -109,6 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <RouteProgress />
         </Suspense>
 
+        <PromoRail />
         {children}
         <ContactWidget contactEmail={CONTACT_EMAIL} />
         <script
@@ -120,12 +115,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
         />
-        {/*
-         * The AdSense loader decides in the browser whether this visit may load
-         * ads at all (owner, bots, non-production hosts are kept out) — see
-         * lib/ads.ts. If ADSENSE_CLIENT is empty it is not emitted at all.
-         */}
-        <AdsenseLoader />
         {/*
          * Cloudflare Web Analytics — page counts only, no cookie and no
          * per-visitor trail. The privacy page has promised this since it was

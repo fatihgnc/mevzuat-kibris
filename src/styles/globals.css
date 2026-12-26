@@ -114,6 +114,9 @@
     --danger-border: 8 55% 82%;    /* #EFC3BC */
     --danger-ink: 8 62% 38%;       /* #9C3325 */
 
+    /* The body of an ad: a faint tint, just enough to set it apart from the page. */
+    --promo: 214 60% 97.5%;       /* #F5F8FC */
+
     --radius: 0.25rem;             /* 4px — tasarımın taban yarıçapı */
 
     /*
@@ -214,6 +217,8 @@
     --danger: 8 32% 17%;
     --danger-border: 8 30% 30%;
     --danger-ink: 8 70% 76%;
+
+    --promo: 200 13% 15.5%;       /* #22292D */
   }
 
   * {
@@ -372,6 +377,37 @@
   body > header,
   body > footer {
     flex-shrink: 0;
+  }
+
+  /*
+   * Windows that show the side ad (same condition as PromoRail).
+   *
+   * The rail has to scroll with the reader but end where the footer begins.
+   * That is what `sticky` does inside a box as tall as the page's content, and
+   * no such box exists: header, main and footer are separate children of body.
+   * So body becomes a one-column grid and the rail shares main's row. The row is
+   * as tall as the taller of the two, so a short page grows to fit the ad
+   * instead of having it cut off.
+   */
+  @media (min-width: 1536px) and (min-height: 600px) {
+    body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+    }
+
+    body > header {
+      grid-row: 1;
+    }
+
+    body > main,
+    body > [data-promo-rail] {
+      grid-area: 2 / 1;
+    }
+
+    body > footer {
+      grid-row: 3;
+    }
   }
 }
 

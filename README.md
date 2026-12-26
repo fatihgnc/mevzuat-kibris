@@ -204,5 +204,6 @@ tek şey o satır.
 - `REVALIDATE_SECRET` — ingest sonrası on-demand revalidation
 - `NEXT_PUBLIC_SITE_URL` — canonical'ın tek kaynağı
 
-`NEXT_PUBLIC_ADSENSE_CLIENT` boşsa reklam basılmaz, yalnızca ayrılmış kutu
-görünür. AdSense başvurusu Milestone 4 tamamlanmadan yapılmamalı (spec 14.5).
+Reklam alanlarında kendi ürünlerimiz çıkar. Yeni ürün eklemek için
+`src/lib/promos.ts` içindeki listeye bir kayıt, `public/promos/` altına da
+128 piksellik ikon ekleyin.

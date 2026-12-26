@@ -49,6 +49,7 @@ const config: Config = {
           border: 'hsl(var(--info-border))',
           ink: 'hsl(var(--info-ink))',
         },
+        promo: 'hsl(var(--promo))',
         danger: {
           DEFAULT: 'hsl(var(--danger))',
           border: 'hsl(var(--danger-border))',

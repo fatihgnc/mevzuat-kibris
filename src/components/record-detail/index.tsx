@@ -4,11 +4,11 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 
-import { AdSlot } from '@/components/ad-slot';
 import { DeadlineStatus } from '@/components/deadline-status';
 import { EntityChip } from '@/components/entity-chip';
 import { InBodySearch } from '@/components/in-body-search';
 import { MaskedText } from '@/components/masked-text';
+import { PromoCard } from '@/components/promo-card';
 import { RecordMetaBar, buildRecordMetaFields } from '@/components/record-meta-bar';
 import { ReportError } from '@/components/report-error';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- geçici olarak kullanılmıyor, bkz. BodyTemporarilyUnavailableNotice
@@ -221,7 +221,11 @@ export function RecordDetail({ record }: { record: RecordDetailType }) {
           )}
 
           {/* Ads only after the content has ended (spec 14.4). */}
-          <AdSlot kind="in-article" slotId={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE} className="mt-8" />
+          <PromoCard
+            placement="record"
+            context={{ key: record.slug, topics: record.topics }}
+            className="mt-10"
+          />
         </div>
 
       </div>
@@ -319,7 +323,7 @@ function BodyTemporarilyUnavailableNotice({ record }: { record: RecordDetailType
       <div className="overflow-hidden rounded-md border border-line">
         <div className="px-6 pb-6 pt-[22px]">
           <h2 className="text-3xl font-semibold text-ink">Kararın metnine şu an ulaşılamıyor</h2>
-          <p className="mt-2 max-w-[36em] text-lg leading-[1.6] text-ink-body">
+          <p className="mt-2 text-lg leading-[1.6] text-ink-body">
             Bu, bizim çıkarma sürecimizden kaynaklanmıyor — kaynağın kendi arşiv sayfası
             bu sayının PDF&apos;ine bozuk bir bağlantı veriyor, bağlantı kaynağın kendi
             sunucusunda erişilemiyor (404). Kaynak bunu düzeltirse biz de otomatik
@@ -388,7 +392,7 @@ function BodyTemporarilyUnavailableNotice({ record }: { record: RecordDetailType
     <div className="overflow-hidden rounded-md border border-line">
       <div className="px-6 pb-6 pt-[22px]">
         <h2 className="text-3xl font-semibold text-ink">Kararın metni şu an gösterilmiyor</h2>
-        <p className="mt-2 max-w-[36em] text-lg leading-[1.6] text-ink-body">
+        <p className="mt-2 text-lg leading-[1.6] text-ink-body">
           Şu an gövdeleri düzgün bir şekilde çıkarıp sizlere gösteremiyoruz. Bunun üzerinde
           çalışıyoruz, sorunu halledip tekrar size sunacağız. O zamana kadar orijinal
           PDF&apos;ten okumanızı rica ederiz.
@@ -484,7 +488,7 @@ function BodyHiddenCard({ record }: { record: RecordDetailType }) {
     <div className="overflow-hidden rounded-md border border-line">
       <div className="px-6 pb-6 pt-[22px]">
         <h2 className="text-3xl font-semibold text-ink">Kararın metni resmî PDF&apos;te</h2>
-        <p className="mt-2 max-w-[36em] text-lg leading-[1.6] text-ink-body">
+        <p className="mt-2 text-lg leading-[1.6] text-ink-body">
           Gazete sayıları taranmış görüntü olarak yayımlandığı için otomatik okuma yeterince
           temiz sonuç vermiyor. Yanlış okunmuş bir metni doğruymuş gibi göstermektense, kararın
           tamamını kaynağından okumanızı tercih ediyoruz. Metin kalitesi üzerinde çalışıyoruz.
@@ -524,7 +528,7 @@ function MissingTextCard({ record }: { record: RecordDetailType }) {
         <h2 className="text-3xl font-semibold text-ink">
           Bu kaydın metni gazetede taranmış görüntü
         </h2>
-        <p className="mt-2 max-w-[36em] text-lg leading-[1.6] text-ink-body">
+        <p className="mt-2 text-lg leading-[1.6] text-ink-body">
           Sayfayı okunabilir metne çeviremedik, o yüzden burada gövde yok. Kaydın kendisi eksik
           değil: künye ve gazete yeri doğru, metnin tamamı resmî PDF&apos;in
           {record.pageFrom ? ' ' + record.pageFrom + '. sayfasında' : ' içinde'}.

@@ -67,7 +67,8 @@ export default async function AboutPage() {
         <p className="m-0">
           Resmî Gazete kamu belgesidir; ona erişimi paralı hâle getirmek doğru olmazdı. Ücretli
           abonelik, paywall ve kullanım limiti kalıcı olarak kapsam dışı. Tek gelir kaynağı reklam
-          ve reklamlar ilk ekranın altında, içerikten sonra duruyor.
+          ve reklamlar içeriğin önüne geçmiyor: içerikten sonra, geniş ekranlarda da sayfanın
+          solundaki boşlukta duruyor.
         </p>
       </Section>
 
