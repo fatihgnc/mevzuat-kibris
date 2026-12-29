@@ -23,8 +23,8 @@ import {
 /**
  * Sitemap prioritisation — spec 8.2 rule 1.
  *
- * At 100k+ pages, crawl budget management is essential. The rule: the last 24
- * months get high priority and monthly changefreq, the older archive gets low
+ * At 100k+ pages, crawl budget management is essential. The rule: the last
+ * RECENT_MONTHS get high priority and monthly changefreq, the older archive gets low
  * priority and yearly. New records are kept in a separate chunk because Google
  * fetches that one most often.
  */
@@ -44,7 +44,7 @@ import {
  * against the live sitemap, chunks 6-10 returned zero URLs each. Google reports an
  * empty sitemap as an error, so the over-provisioning was not free.
  *
- * The archive bucket (indexable records older than 24 months) held 10,707 URLs
+ * The archive bucket (indexable records older than RECENT_MONTHS) held 10,707 URLs
  * before seo/indexable narrowed it, against a page size of 45,000, so one chunk
  * covers it with room to spare. If the scope
  * ever reopens, raise this AND check the count: anything past

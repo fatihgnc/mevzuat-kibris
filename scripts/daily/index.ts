@@ -1,6 +1,6 @@
 import type { DocType } from '../../src/lib/constants/doc-types';
 import type { TopicSlug } from '../../src/lib/constants/topics';
-import { isRecordIndexable } from '../../src/lib/seo/indexable';
+import { isIssueIndexable, isRecordIndexable } from '../../src/lib/seo/indexable';
 import { crawlYear } from '../crawl-archive';
 import { processIssue } from '../parse-records';
 import { submitIndexNow } from '../indexnow';
@@ -169,7 +169,9 @@ async function main() {
       await submitIndexNow([
         '/',
         '/bugun',
-        ...issues.map((issue) => '/sayilar/' + issue.year + '/' + issue.number),
+        ...issues
+          .filter((issue) => isIssueIndexable(issue.year))
+          .map((issue) => '/sayilar/' + issue.year + '/' + issue.number),
         ...[...new Set(issues.map((issue) => issue.year))].map((y) => '/sayilar/' + y),
         ...[...topics].map((topic) => '/konu/' + topic),
         ...ownPageSlugs.map((row) => '/karar/' + row.slug),

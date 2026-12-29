@@ -16,7 +16,7 @@ import {
  * A chunked sitemap — spec 8.2 rule 1.
  *
  * generateSitemaps puts the chunks at /sitemap/<id>.xml. Chunk 0 is static pages
- * and topics, 1 the last 24 months of records (fetched most often), 2 issues, 3
+ * and topics, 1 the last RECENT_MONTHS of records (fetched most often), 2 issues, 3
  * entities, 4 the yasalar and tüzükler (SITEMAP_LEGISLATION_CHUNK), then the older
  * archive. Only pages that seo/indexable lets into the index are listed.
  *

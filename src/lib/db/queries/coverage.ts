@@ -12,8 +12,7 @@ import { formatCount, type Row } from './shared';
  * Real archive coverage — the second half of spec 8.4's coverage rule.
  *
  * ARCHIVE_START_YEAR remains the archive's INTENDED start and the single source
- * of truth (the sitemap, year navigation and the valid year range all feed from
- * it). But WRITING "from 2006 to today" on the page is a different matter: that
+ * of truth (year navigation and the valid year range both feed from it). But WRITING "from 2006 to today" on the page is a different matter: that
  * is a coverage CLAIM, and without data behind it, it is a lie.
  *
  * Backfill (spec 15 Milestone 5) is a job that advances in the background; until

@@ -619,13 +619,13 @@ Format: `{yıl}-{ref_type}-{ref_number}-{başlık-slug}`. Yıl ve referans numar
    | parça | içerik | priority | changefreq |
    | --- | --- | --- | --- |
    | `/sitemap/0.xml` | statik sayfalar + konu sayfaları | 0.3–1.0 | yearly–daily |
-   | `/sitemap/1.xml` | son 24 ayın indekslenen kayıtları | 0.8 | monthly |
+   | `/sitemap/1.xml` | son 6 ayın indekslenen kayıtları | 0.8 | monthly |
    | `/sitemap/2.xml` | son iki yılın sayıları + bütün yıl indeksleri | | |
    | `/sitemap/3.xml` | varlıklar (kurum, yer) | | |
    | `/sitemap/4.xml` | yasalar ve tüzükler | 0.7 | monthly |
-   | `/sitemap/5.xml` | 24 aydan eski arşivin indekslenen kayıtları | 0.3 | yearly |
+   | `/sitemap/5.xml` | 6 aydan eski arşivin indekslenen kayıtları | 0.3 | yearly |
 
-   Bölme boyut için değil **tarama önceliği** içindir: bütün URL'ler tek dosyaya sığar (protokol sınırı 50.000), ama hepsi tek dosyada olsaydı yeni yayımlanan kararlar eski arşivin arasında aynı gözle taranırdı. Sınır `RECENT_MONTHS = 24`.
+   Bölme boyut için değil **tarama önceliği** içindir: bütün URL'ler tek dosyaya sığar (protokol sınırı 50.000), ama hepsi tek dosyada olsaydı yeni yayımlanan kararlar eski arşivin arasında aynı gözle taranırdı. Sınır `RECENT_MONTHS = 6`.
 
    Arşiv parçası sayısı `SITEMAP_ARCHIVE_CHUNKS` ile belirlenir, parça başına 45.000 URL. Şu an **1** — arşiv 2020'de başladığı için tek parça yetiyor. ⚠️ Kapsam eskiye açılırsa bu sayı da artırılmalı: `SITEMAP_ARCHIVE_CHUNKS × 45.000`'i aşan kayıt sitemap'ten **sessizce** düşer.
 
@@ -637,7 +637,7 @@ Format: `{yıl}-{ref_type}-{ref_number}-{başlık-slug}`. Yıl ve referans numar
 
    Gerekçe: 7 Ekim 2026'da gösterimler bir günde yaklaşık %90 düştü ve bu, Google'ın Eylül 2026 spam update'ine denk geldi. Sebebin birbirine benzeyen şablon sayfalar olduğu bir çıkarımdır, Google doğrulamadı.
 
-   ⚠️ Kural değişince Cloudflare önbelleği temizlenmeli: kayıt sayfaları orada bir yıla kadar eski `robots` etiketiyle kalır.
+   ⚠️ Kural değişince **ya da `npm run reclassify` / `ingest:backfill` mevcut kayıtların türünü veya konusunu değiştirince** site yeniden yayınlanmalı ve Cloudflare önbelleği temizlenmeli: kayıt sayfaları hem sunucuda hem Cloudflare'da bir yıla kadar eski `robots` etiketiyle kalır. Günlük ingest yazdığı kayıtları kendisi tazeler.
 
 ### 8.3 Structured data (JSON-LD)
 
