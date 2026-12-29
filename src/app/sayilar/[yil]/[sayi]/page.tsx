@@ -7,6 +7,7 @@ import { IssueSections } from '@/components/issue-sections';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { adjacentIssues, getIssue, getIssueSections } from '@/lib/db/queries/issues';
+import { isIssueIndexable } from '@/lib/seo/indexable';
 import { parseIssueNumberSegment, parseYearSegment } from '@/lib/seo/issue-params';
 import { breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       issue.recordCount +
       ' kayıt, bölüm bölüm okunabilir hâlde.',
     path: '/sayilar/' + issue.year + '/' + issue.number,
+    noindex: !isIssueIndexable(issue.year),
   });
 }
 

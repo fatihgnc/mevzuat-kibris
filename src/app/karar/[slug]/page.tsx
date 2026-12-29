@@ -10,6 +10,7 @@ import { TOPICS } from '@/lib/constants/topics';
 import { getRecordBySlug, recentRecordSlugs } from '@/lib/db/queries/records';
 import { recordHref } from '@/lib/db/queries/shared';
 import { RECENT_MONTHS } from '@/lib/seo/config';
+import { isRecordIndexable } from '@/lib/seo/indexable';
 import { breadcrumbJsonLd, recordJsonLd } from '@/lib/seo/json-ld';
 import { bodyForDescription, buildMetadata, recordTitle } from '@/lib/seo/metadata';
 import { formatDateLong } from '@/lib/text/dates';
@@ -110,6 +111,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: '/karar/' + record.slug,
     type: 'article',
     publishedTime: record.publishedAt,
+    noindex: !isRecordIndexable(record),
   });
 }
 

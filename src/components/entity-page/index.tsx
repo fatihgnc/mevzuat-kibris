@@ -15,6 +15,7 @@ import { archiveCoverage } from '@/lib/db/queries/coverage';
 import { parseSearchParams } from '@/lib/search/build-query';
 import { entityLede } from '@/lib/seo/lede';
 import { PAGE_SIZE } from '@/lib/seo/config';
+import { isEntityKindIndexable } from '@/lib/seo/indexable';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { pageHref } from '@/lib/seo/pagination';
 import { breadcrumbJsonLd, institutionJsonLd } from '@/lib/seo/json-ld';
@@ -61,6 +62,7 @@ export async function entityMetadata(
     path: pageHref(basePath, page),
     feedPath: basePath + '/rss.xml',
     page,
+    noindex: !isEntityKindIndexable(kind),
   });
 }
 

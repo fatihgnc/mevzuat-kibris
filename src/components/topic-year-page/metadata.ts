@@ -24,5 +24,7 @@ export function topicYearMetadata(konu: string, yil: string, page: number): Meta
       '.',
     path: pageHref('/konu/' + konu + '/' + year, page),
     page,
+    // An archive slice of the topic page, which is the one meant to rank (see seo/indexable).
+    noindex: true,
   });
 }
