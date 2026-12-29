@@ -4,14 +4,21 @@ import { sql } from 'drizzle-orm';
 import type { MetadataRoute } from 'next';
 
 import { db } from '@/lib/db/client';
-import { type Row } from '@/lib/db/queries/shared';
-import { topicYearCounts } from '@/lib/db/queries/records';
-import { TOPIC_SLUGS, isTopicSlug } from '@/lib/constants/topics';
+import { inList, type Row } from '@/lib/db/queries/shared';
+import { TOPIC_SLUGS } from '@/lib/constants/topics';
 import { GUIDES } from '@/lib/content/guides';
 import { TOOLS, toolPath } from '@/lib/tools/registry';
 import { legislationHref, type LegislationKind } from '@/lib/legislation/labels';
 
-import { ARCHIVE_START_YEAR, RECENT_MONTHS, absoluteUrl } from './config';
+import type { EntityKind } from '@/types/record';
+
+import { RECENT_MONTHS, absoluteUrl } from './config';
+import {
+  INDEXABLE_DOC_TYPES,
+  INDEXABLE_TOPICS,
+  isEntityKindIndexable,
+  isIssueIndexable,
+} from './indexable';
 
 /**
  * Sitemap prioritisation — spec 8.2 rule 1.
@@ -24,8 +31,7 @@ import { ARCHIVE_START_YEAR, RECENT_MONTHS, absoluteUrl } from './config';
 
 
 /**
- * How many sitemap chunks exist: 5 fixed ones, the archive pages, and the
- * legislation chunk at the very end.
+ * How many sitemap chunks exist: 5 fixed ones (0-4), then the archive pages.
  *
  * It lives here rather than in app/sitemap.ts because TWO routes need it and they
  * must not drift: generateSitemaps produces /sitemap/<id>.xml, and the index at
@@ -38,23 +44,32 @@ import { ARCHIVE_START_YEAR, RECENT_MONTHS, absoluteUrl } from './config';
  * against the live sitemap, chunks 6-10 returned zero URLs each. Google reports an
  * empty sitemap as an error, so the over-provisioning was not free.
  *
- * The archive bucket (records older than 24 months) holds 10,707 URLs against a
- * page size of 45,000, so one chunk covers it with room to spare. If the scope
+ * The archive bucket (indexable records older than 24 months) held 10,707 URLs
+ * before seo/indexable narrowed it, against a page size of 45,000, so one chunk
+ * covers it with room to spare. If the scope
  * ever reopens, raise this AND check the count: anything past
  * SITEMAP_ARCHIVE_CHUNKS * 45,000 falls out of the sitemap silently.
  */
 export const SITEMAP_ARCHIVE_CHUNKS = 1;
 
 /**
- * The yasalar and tüzükler (about a thousand pages) get a chunk of their own, and
- * it comes AFTER the archive. Putting it before would have moved every archive
- * chunk one id up, and a crawler holding the old index would then read the archive's
- * address as something else.
+ * The yasalar and tüzükler (about a thousand pages) get a chunk of their own. It
+ * took id 4 from the topic x year archives when those left the index, so the older
+ * archive keeps the /sitemap/5.xml address crawlers already know.
  */
-export const SITEMAP_LEGISLATION_CHUNK = 5 + SITEMAP_ARCHIVE_CHUNKS;
-export const SITEMAP_CHUNK_COUNT = SITEMAP_LEGISLATION_CHUNK + 1;
+export const SITEMAP_LEGISLATION_CHUNK = 4;
+export const SITEMAP_CHUNK_COUNT = 5 + SITEMAP_ARCHIVE_CHUNKS;
 
 type Entry = MetadataRoute.Sitemap[number];
+
+/** isRecordIndexable (seo/indexable) as SQL: a noindex page must not be listed here. */
+const INDEXABLE_RECORD = sql`(
+  doc_type in (${inList(INDEXABLE_DOC_TYPES)})
+  or exists (
+    select 1 from record_topics rt
+     where rt.record_id = records.id and rt.topic in (${inList(INDEXABLE_TOPICS)})
+  )
+)`;
 
 function entry(
   path: string,
@@ -133,6 +148,7 @@ export async function recentRecordEntries(): Promise<MetadataRoute.Sitemap> {
     select slug, published_at
       from records
      where has_own_page
+       and ${INDEXABLE_RECORD}
        and published_at > current_date - (${RECENT_MONTHS} || ' months')::interval
      order by published_at desc
      limit 45000
@@ -153,6 +169,7 @@ export async function archiveRecordEntries(page: number, pageSize = 45000): Prom
     select slug, published_at
       from records
      where has_own_page
+       and ${INDEXABLE_RECORD}
        and published_at <= current_date - (${RECENT_MONTHS} || ' months')::interval
      order by published_at desc
      limit ${pageSize} offset ${page * pageSize}
@@ -167,7 +184,7 @@ export async function archiveRecordEntries(page: number, pageSize = 45000): Prom
   );
 }
 
-/** Issue pages and year indexes. */
+/** Issue pages of the indexable years, and every year index. */
 export async function issueEntries(): Promise<MetadataRoute.Sitemap> {
   const rows = await db.execute<Row<{ year: number; number: number; published_at: string | Date }>>(sql`
     select year, number, published_at from issues order by published_at desc
@@ -178,6 +195,7 @@ export async function issueEntries(): Promise<MetadataRoute.Sitemap> {
 
   for (const row of rows) {
     years.add(row.year);
+    if (!isIssueIndexable(row.year)) continue;
     entries.push(
       entry('/sayilar/' + row.year + '/' + row.number, {
         lastModified: new Date(row.published_at),
@@ -202,47 +220,25 @@ export async function issueEntries(): Promise<MetadataRoute.Sitemap> {
 /**
  * Entity pages — the record_count >= 2 threshold applies here too (spec 8.2 rule
  * 3). If an empty entity page is not generated, it must not enter the sitemap
- * either.
+ * either. Company pages are noindex, so they are left out as well.
  */
 export async function entityEntries(): Promise<MetadataRoute.Sitemap> {
-  const rows = await db.execute<Row<{ kind: string; slug: string; record_count: number }>>(sql`
+  const rows = await db.execute<Row<{ kind: EntityKind; slug: string; record_count: number }>>(sql`
     select kind, slug, record_count from entities where record_count >= 2
   `);
 
-  const path: Record<string, string> = {
+  const path: Record<EntityKind, string> = {
     institution: '/kurum/',
     company: '/sirket/',
     place: '/yer/',
   };
 
-  return rows.map((row) =>
-    entry(path[row.kind]! + row.slug, {
-      priority: row.record_count > 20 ? 0.6 : 0.4,
-      changeFrequency: 'monthly',
-    }),
-  );
-}
-
-/**
- * Topic x year archive pages — only the combinations that actually hold records.
- *
- * The counts come from the database rather than from a nested loop over
- * TOPIC_SLUGS x years. The loop announced ~190 URLs regardless of content, and the
- * page behind an empty one answers 200 with an empty list — a soft 404 in the
- * sitemap. `/sayilar/[yil]` has always called notFound() in that situation; the
- * topic-year page now does the same, and this query keeps the sitemap agreeing
- * with it.
- */
-export async function topicYearEntries(): Promise<MetadataRoute.Sitemap> {
-  const currentYear = new Date().getFullYear();
-  const rows = await topicYearCounts();
-
   return rows
-    .filter((row) => isTopicSlug(row.topic) && row.year >= ARCHIVE_START_YEAR)
+    .filter((row) => isEntityKindIndexable(row.kind))
     .map((row) =>
-      entry('/konu/' + row.topic + '/' + row.year, {
-        priority: row.year >= currentYear - 1 ? 0.6 : 0.3,
-        changeFrequency: row.year >= currentYear ? 'weekly' : 'yearly',
+      entry(path[row.kind] + row.slug, {
+        priority: row.record_count > 20 ? 0.6 : 0.4,
+        changeFrequency: 'monthly',
       }),
     );
 }

@@ -553,30 +553,6 @@ export async function topicCounts(): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((row) => [row.topic, Number(row.n)]));
 }
 
-/**
- * Record count per topic AND year — the sitemap's topic x year entries.
- *
- * `topicYearEntries` used to emit every topic crossed with every year since 2006
- * without asking the data, so combinations that hold no record at all were being
- * advertised to crawlers. `yurttaslik` arrived with migration 0008 and has no
- * history, which made most of its years empty. A URL announced in the sitemap that
- * answers with an empty list is a soft 404, and enough of them cost trust in the
- * whole sitemap.
- */
-export async function topicYearCounts(): Promise<Array<{ topic: string; year: number }>> {
-  const rows = await db.execute<Row<{ topic: string; year: number }>>(sql`
-    select rt.topic, extract(year from r.published_at)::int as year
-      from record_topics rt
-      join records r on r.id = rt.record_id
-      left join issues i on i.id = r.issue_id
-     where r.has_own_page
-     group by rt.topic, extract(year from r.published_at)::int
-     having count(*) > 0
-  `);
-
-  return rows.map((row) => ({ topic: row.topic, year: Number(row.year) }));
-}
-
 interface RawDetailRow extends RawListRow {
   section: string;
   subject: string | null;

@@ -1,3 +1,6 @@
+import type { DocType } from '../../src/lib/constants/doc-types';
+import type { TopicSlug } from '../../src/lib/constants/topics';
+import { isRecordIndexable } from '../../src/lib/seo/indexable';
 import { crawlYear } from '../crawl-archive';
 import { processIssue } from '../parse-records';
 import { submitIndexNow } from '../indexnow';
@@ -149,12 +152,18 @@ async function main() {
     /*
      * IndexNow — after revalidation, so a crawler that reacts within seconds
      * fetches the fresh page rather than the cached one. Only records with a page
-     * of their own: the rest redirect to their issue, which is listed anyway.
+     * of their own: the rest redirect to their issue, which is listed anyway. And
+     * only those the site lets into the index: the others answer noindex.
      */
     const ownPageSlugs = touchedRecordSlugs.size
-      ? await sql<Array<{ slug: string }>>`
-          select slug from records where slug = any(${[...touchedRecordSlugs]}) and has_own_page
-        `
+      ? (
+          await sql<Array<{ slug: string; docType: DocType; topics: TopicSlug[] }>>`
+            select slug, doc_type as "docType",
+                   array(select topic from record_topics where record_id = records.id) as topics
+              from records
+             where slug = any(${[...touchedRecordSlugs]}) and has_own_page
+          `
+        ).filter(isRecordIndexable)
       : [];
     if (ownPageSlugs.length || issues.length) {
       await submitIndexNow([

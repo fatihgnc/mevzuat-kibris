@@ -8,7 +8,6 @@ import {
   legislationEntries,
   recentRecordEntries,
   staticEntries,
-  topicYearEntries,
   SITEMAP_CHUNK_COUNT,
   SITEMAP_LEGISLATION_CHUNK,
 } from '@/lib/seo/sitemap-chunks';
@@ -18,8 +17,8 @@ import {
  *
  * generateSitemaps puts the chunks at /sitemap/<id>.xml. Chunk 0 is static pages
  * and topics, 1 the last 24 months of records (fetched most often), 2 issues, 3
- * entities, 4 topic x year, then the older archive, and last the yasalar and
- * tüzükler (SITEMAP_LEGISLATION_CHUNK).
+ * entities, 4 the yasalar and tüzükler (SITEMAP_LEGISLATION_CHUNK), then the older
+ * archive. Only pages that seo/indexable lets into the index are listed.
  *
  * THE INDEX AT /sitemap.xml IS OURS TO SERVE — see app/sitemap.xml/route.ts. Next
  * does not create one when generateSitemaps is used; the comment here used to
@@ -71,8 +70,6 @@ export default async function sitemap({
       return issueEntries();
     case 3:
       return entityEntries();
-    case 4:
-      return topicYearEntries();
     case SITEMAP_LEGISLATION_CHUNK:
       return legislationEntries();
     default:

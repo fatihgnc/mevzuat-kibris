@@ -578,14 +578,14 @@ SEO bu projenin birincil büyüme kanalı. Yapı buna göre kuruldu.
 | ------------------------------------------------------------ | ----------------------------------------------- | -------------------- |
 | `/`                                                          | Son yayımlananlar, konu girişleri, arama kutusu | ✅                   |
 | `/ara`                                                       | Arama sonuçları                                 | ❌ `noindex, follow` |
-| `/karar/[slug]`                                              | Tek kayıt                                       | ✅ **ana hacim**     |
+| `/karar/[slug]`                                              | Tek kayıt                                       | Türüne göre (8.2 kural 5) |
 | `/sayilar`                                                   | Yıl listesi                                     | ✅                   |
 | `/sayilar/[yil]`                                             | O yılın sayıları                                | ✅                   |
-| `/sayilar/[yil]/[sayi]`                                      | Tek sayı içindekiler                            | ✅                   |
+| `/sayilar/[yil]/[sayi]`                                      | Tek sayı içindekiler                            | ✅ son iki yıl, eskisi ❌ `noindex, follow` |
 | `/konu/[konu]`                                               | Konu akışı (son 50)                             | ✅                   |
-| `/konu/[konu]/[yil]`                                         | Konu × yıl arşivi                               | ✅                   |
+| `/konu/[konu]/[yil]`                                         | Konu × yıl arşivi                               | ❌ `noindex, follow` |
 | `/kurum/[slug]`                                              | Kuruma ait kayıtlar                             | ✅                   |
-| `/sirket/[slug]`                                             | Şirkete ait kayıtlar                            | ✅                   |
+| `/sirket/[slug]`                                             | Şirkete ait kayıtlar                            | ❌ `noindex, follow` |
 | `/yer/[slug]`                                                | Yerleşim yerine ait kayıtlar                    | ✅                   |
 | `/rehber` + `/rehber/[slug]`                                 | Açıklayıcı içerik                               | ✅                   |
 | `/takip`, `/hesap`                                           | Alarm ve hesap yönetimi                         | ❌ `noindex`         |
@@ -619,13 +619,13 @@ Format: `{yıl}-{ref_type}-{ref_number}-{başlık-slug}`. Yıl ve referans numar
    | parça | içerik | priority | changefreq |
    | --- | --- | --- | --- |
    | `/sitemap/0.xml` | statik sayfalar + konu sayfaları | 0.3–1.0 | yearly–daily |
-   | `/sitemap/1.xml` | son 24 ayın kayıtları | 0.8 | monthly |
-   | `/sitemap/2.xml` | sayılar + yıl indeksleri | | |
-   | `/sitemap/3.xml` | varlıklar (kurum, şirket, yer) | | |
-   | `/sitemap/4.xml` | konu × yıl | | |
-   | `/sitemap/5.xml` | 24 aydan eski arşiv | 0.3 | yearly |
+   | `/sitemap/1.xml` | son 24 ayın indekslenen kayıtları | 0.8 | monthly |
+   | `/sitemap/2.xml` | son iki yılın sayıları + bütün yıl indeksleri | | |
+   | `/sitemap/3.xml` | varlıklar (kurum, yer) | | |
+   | `/sitemap/4.xml` | yasalar ve tüzükler | 0.7 | monthly |
+   | `/sitemap/5.xml` | 24 aydan eski arşivin indekslenen kayıtları | 0.3 | yearly |
 
-   Bölme boyut için değil **tarama önceliği** içindir: 23 bin URL tek dosyaya sığar (protokol sınırı 50.000), ama hepsi tek dosyada olsaydı yeni yayımlanan kararlar eski arşivin arasında aynı gözle taranırdı. Sınır `RECENT_MONTHS = 24`.
+   Bölme boyut için değil **tarama önceliği** içindir: bütün URL'ler tek dosyaya sığar (protokol sınırı 50.000), ama hepsi tek dosyada olsaydı yeni yayımlanan kararlar eski arşivin arasında aynı gözle taranırdı. Sınır `RECENT_MONTHS = 24`.
 
    Arşiv parçası sayısı `SITEMAP_ARCHIVE_CHUNKS` ile belirlenir, parça başına 45.000 URL. Şu an **1** — arşiv 2020'de başladığı için tek parça yetiyor. ⚠️ Kapsam eskiye açılırsa bu sayı da artırılmalı: `SITEMAP_ARCHIVE_CHUNKS × 45.000`'i aşan kayıt sitemap'ten **sessizce** düşer.
 
@@ -633,6 +633,11 @@ Format: `{yıl}-{ref_type}-{ref_number}-{başlık-slug}`. Yıl ve referans numar
 2. **İnce içerik konsolidasyonu.** Bazı kayıtlar tek satırlık ("SÖZLEŞMELİ PERSONEL / ALİ ÖZCANLI"). Bunlar tek başına sayfa açmayı hak etmez. Kural: `body_text` 200 karakterden kısa ve entity bağlantısı yoksa kayıt kendi sayfasını almaz, yalnızca sayı sayfasında listelenir ve `/sayilar/[yil]/[sayi]#karar-{ref}` anchor'ı alır.
 3. **Boş varlık sayfası yok.** `entities.record_count < 2` olan şirket/yer sayfası üretilmez.
 4. **Sayfalama.** Liste sayfalarında `?sayfa=2` kullanılır, 2. sayfadan itibaren `noindex, follow`.
+5. **İndeks daraltma.** Neyin indeksleneceğine tek dosya karar verir: `src/lib/seo/indexable.ts`. Sayfa metadata'sı, sitemap ve IndexNow aynı kuralı okur. Kalan kayıtlar: mevzuat, münhal, ihale, kamulaştırma, genelge ve kurul/mahkeme kararları. Yurttaşlık, atama, sınav sonucu, şirket işlemi, diğer Bakanlar Kurulu kararları ve sınıflanamayan kayıtlar `noindex, follow` olur; sitede ve site içi aramada kalır.
+
+   Gerekçe: 7 Ekim 2026'da gösterimler bir günde yaklaşık %90 düştü ve bu, Google'ın Eylül 2026 spam update'ine denk geldi. Sebebin birbirine benzeyen şablon sayfalar olduğu bir çıkarımdır, Google doğrulamadı.
+
+   ⚠️ Kural değişince Cloudflare önbelleği temizlenmeli: kayıt sayfaları orada bir yıla kadar eski `robots` etiketiyle kalır.
 
 ### 8.3 Structured data (JSON-LD)
 

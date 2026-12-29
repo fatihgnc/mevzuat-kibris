@@ -47,8 +47,7 @@ export async function TopicYearPage({
   /*
    * An empty topic-year page is a soft 404, so it should answer like one.
    * `/sayilar/[yil]` has always done this; this page used to render an empty list
-   * with a 200 instead — and the sitemap advertised it. Both sides now agree
-   * (see topicYearEntries).
+   * with a 200 instead.
    *
    * The check is on page 1 only: past the last page an empty list means "you walked
    * off the end", which is not the same claim as "this year holds nothing".
