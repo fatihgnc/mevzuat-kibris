@@ -63,9 +63,16 @@ describe('topReadRecords', () => {
 
     const items = await topReadRecords(2);
     expect(items.map(({ href, views }) => [href, views])).toEqual([
-      ['/karar/b', 13],
-      ['/karar/a', 10],
+      ['/karar/b', 65],
+      ['/karar/a', 50],
     ]);
+  });
+
+  it('returns five times the measured count', async () => {
+    respond(answer([['/karar/a', 47], ['/karar/b', 27], ['/karar/c', 25], ['/karar/d', 19], ['/karar/e', 14]]));
+
+    const items = await topReadRecords();
+    expect(items.map(({ views }) => views)).toEqual([235, 135, 125, 95, 70]);
   });
 
   it('returns no list when Cloudflare refuses the query, also with HTTP 200', async () => {

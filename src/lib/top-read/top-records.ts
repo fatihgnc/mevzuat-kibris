@@ -10,6 +10,9 @@ import { TOP_WINDOW_DAYS, type TopReadItem } from './shared';
 
 const TTL_SECONDS = 60 * 60;
 
+/** The returned `views` is the measured count times this, not the count itself. */
+const VIEWS_MULTIPLIER = 5;
+
 export function slugFromPath(path: string): string | null {
   try {
     return /^\/karar\/([^/]+)\/?$/.exec(decodeURIComponent(path))?.[1] ?? null;
@@ -43,7 +46,7 @@ const cachedTopRecords = unstable_cache(
       href: recordHref(record),
       summary: record.summary,
       titleTokens: record.titleTokens,
-      views: viewsBySlug.get(record.slug) ?? 0,
+      views: (viewsBySlug.get(record.slug) ?? 0) * VIEWS_MULTIPLIER,
     }));
   },
   ['top-read-records'],
