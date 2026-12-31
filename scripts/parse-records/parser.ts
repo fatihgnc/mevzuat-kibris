@@ -36,6 +36,8 @@ export interface ParsedRecord {
  * patterns.
  */
 const REF_PATTERNS: Array<{ type: RefType; pattern: RegExp }> = [
+  // Before `uki`: an amending SUİ(K-I) decision names the Ü(K-I) decision it amends.
+  { type: 'suiki', pattern: /SU[İI]\(K-I\)\s?(\d+-\d{4}|\d+)/ },
   { type: 'ukii', pattern: /Ü\(K-II\)\s?(\d+-\d{4}|\d+)/ },
   { type: 'uki', pattern: /Ü\(K-I\)\s?(\d+-\d{4}|\d+)/ },
   /*
@@ -102,6 +104,7 @@ const PRIMARY_REF_TYPES = new Set<RefType>([
   'etki',
   'fski',
   'fskiii',
+  'suiki',
   'sm',
   'mt',
   'yt',

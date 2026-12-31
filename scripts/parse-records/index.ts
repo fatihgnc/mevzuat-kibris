@@ -253,7 +253,7 @@ async function linkRelatedRecords(issueId: number): Promise<string[]> {
        and b.issue_id = a.issue_id
        and a.id <> b.id
        and a.ref_type = 'ae'
-       and b.ref_type in ('uki','ukii')
+       and b.ref_type in ('uki','ukii','suiki')
        and a.title_normalized = b.title_normalized
        and a.related_record_id is null
   `;

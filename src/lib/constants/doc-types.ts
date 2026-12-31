@@ -124,6 +124,8 @@ export const REF_TYPES = [
   'etki',
   'fski',
   'fskiii',
+  // SUİ(K-I), first seen in 2026 issue 252.
+  'suiki',
   'sm',
   'mt',
   'yt',
@@ -168,6 +170,8 @@ export function formatRef(refType: string | null, refNumber: string | null): str
       return `F.S.(K-I) ${refNumber}`;
     case 'fskiii':
       return `F.S(K-III) ${refNumber}`;
+    case 'suiki':
+      return `SUİ(K-I) ${refNumber}`;
     case 'sm':
       return `Ş.M. ${refNumber}`;
     case 'mt':

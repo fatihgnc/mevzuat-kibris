@@ -443,6 +443,22 @@ describe('dönemsel Bakanlar Kurulu referansları', () => {
     const html = '<table><tr><td>EK IV BÖLÜM I</td><td>F.S(K-III) 11-2022</td><td>ASGARİ ÜCRETİN YENİDEN SAPTANMASI</td></tr></table>';
     expect(parseIndexTable(html)![0]!.refType).toBe('fskiii');
   });
+
+  /*
+   * 2026 issue 252. The amended decision is named in the title, so without its own
+   * pattern the record took the reference of the decision it amends.
+   */
+  it('SUİ(K-I) kararı, başlıkta andığı kararın numarasını almıyor', () => {
+    const html =
+      '<table><tr><td>EK IV BÖLÜM I</td><td>SUİ(K-I) 2-2026</td>' +
+      '<td>Ü(K-I)2830-2026 SAYI VE 18.12.2026 TARİHLİ KARARIN TADİL EDİLMESİ/YEMLİK ARPA HK.</td></tr></table>';
+    const record = parseIndexTable(html)![0]!;
+
+    expect(record.refType).toBe('suiki');
+    expect(record.refNumber).toBe('2-2026');
+    expect(record.title).toBe('Ü(K-I)2830-2026 SAYI VE 18.12.2026 TARİHLİ KARARIN TADİL EDİLMESİ/YEMLİK ARPA HK.');
+    expect(formatRef(record.refType, record.refNumber)).toBe('SUİ(K-I) 2-2026');
+  });
 });
 
 describe('parseTurkishDate — TARİH hücresi', () => {

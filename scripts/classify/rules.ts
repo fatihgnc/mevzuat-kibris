@@ -97,7 +97,7 @@ const DOC_TYPE_RULES: DocTypeRule[] = [
   { type: 'mahkeme_duyurusu', keywords: ['MAHKEME', 'DAVA', 'TEBLİGAT'] },
   { type: 'tuzuk', keywords: ['TÜZÜĞÜ', 'TÜZÜK'] },
   { type: 'emirname', keywords: ['EMİRNAMESİ', 'EMİRNAME', 'TEBLİĞİ'] },
-  { type: 'bakanlar_kurulu_karari', refTypes: ['uki', 'ukii'] },
+  { type: 'bakanlar_kurulu_karari', refTypes: ['uki', 'ukii', 'suiki'] },
   { type: 'bakanlar_kurulu_karari', sections: ['EK_IV_B_I'] },
   /*
    * THE LAST TWO RULES SIT HERE ON PURPOSE, NOT WITH THE RULES THEY RESEMBLE.

@@ -31,4 +31,15 @@ export const OLD_RECORD_SLUGS: Record<string, string> = {
     '2026-ae-719-dogru-tasarim-ticaret-ltd-hakkinda-rekabet-kurulu-karari',
   'uki-2592-2026-torak-urunleri-kurumu-yonetim-kuruluna-k-t-m-mo-b-ziraat-muhendisleri':
     'uki-2593-2026-toprak-urunleri-kurumu-yonetim-kuruluna-k-t-m-m-o-b-ziraat-muhendisleri',
+  // 2026 issue 252: SUİ(K-I) numbers were not recognised when it was first parsed.
+  'uki-2830-2026-u-k-i-2830-2026-sayi-ve-18-12-2026-tarihli-kararin-tadil-edilmesi':
+    'suiki-2-2026-u-k-i-2830-2026-sayi-ve-18-12-2026-tarihli-kararin-tadil-edilmesi',
+  '2026-x-252-4-sosyal-guvenlik-yasasi-kapsaminda-sigortali-olanlara-uygulanacak-prim':
+    'suiki-3-2026-sosyal-guvenlik-yasasi-kapsaminda-sigortali-olanlara-uygulanacak-prim',
+  '2026-x-252-5-1987-kktc-limanlar-degisiklik-emirnamesi':
+    'suiki-4-2026-1987-kktc-limanlar-degisiklik-emirnamesi',
+  '2026-x-252-6-gazimagusa-belediyesi-2026-mali-yili-ek-butcesi':
+    'suiki-5-2026-gazimagusa-belediyesi-2026-mali-yili-ek-butcesi',
+  '2026-x-252-7-2026-fiyat-istikrar-fonu-akaryakit-tarimsal-urun-ve-tuketim-maddeleri':
+    'suiki-6-2026-2026-fiyat-istikrar-fonu-akaryakit-tarimsal-urun-ve-tuketim-maddeleri',
 };
