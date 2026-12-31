@@ -21,6 +21,8 @@ import { formatDateLong, formatDateShort } from '@/lib/text/dates';
 import { cn } from '@/lib/utils';
 import type { RecordDetail as RecordDetailType } from '@/types/record';
 
+import { BodyTable } from './body-table';
+
 /**
  * The record page body — artboards 1a (text present) and 1g (text missing).
  *
@@ -276,8 +278,9 @@ function BodyMarkdown({ markdown }: { markdown: string }) {
         '[&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:text-ink-muted',
         // Tables: header row set apart with a tint, zebra body rows so a dense
         // register table (records-per-issue lists, amendment histories) stays
-        // readable instead of a wall of identical bordered cells.
-        '[&_table]:mt-[18px] [&_table]:w-full [&_table]:border-collapse [&_table]:text-base',
+        // readable instead of a wall of identical bordered cells. Spacing above and
+        // sideways scrolling belong to the box around each one (BodyTable).
+        '[&_table]:w-full [&_table]:border-collapse [&_table]:text-base',
         '[&_th]:border [&_th]:border-line [&_th]:bg-surface [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_th]:text-ink',
         '[&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_td]:align-top',
         '[&_tr:nth-child(even)_td]:bg-surface',
@@ -293,6 +296,7 @@ function BodyMarkdown({ markdown }: { markdown: string }) {
               {children}
             </a>
           ),
+          table: BodyTable,
         }}
       >
         {markdown}

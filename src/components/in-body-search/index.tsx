@@ -5,8 +5,13 @@ import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 
 import { turkishLower } from '@/lib/text/turkish-lower';
 import { cn } from '@/lib/utils';
 
+import { horizontalScrollToReveal } from './reveal-in-box';
+
 const HIGHLIGHT = 'record-body-search';
 const HIGHLIGHT_ACTIVE = 'record-body-search-active';
+
+/** Pixels the floating bar takes up below the header: 12 above it, 36 of its own, 16 to spare. */
+const FLOATING_BAR_CLEARANCE = 64;
 
 /**
  * "Metinde ara" — a Ctrl+F scoped to the karar body, for the long, table-heavy
@@ -358,14 +363,23 @@ function Bar({ query, setQuery, matchCount, activeIndex, goPrev, goNext, clear, 
  * actually want when reading a match in context. Plain `scrollIntoView`
  * isn't enough on its own: `block: 'start'` would tuck the match right
  * under the sticky header, so the offset backs it off by the header's own
- * height plus a little breathing room.
+ * height plus the floating bar below it, which would otherwise cover a match on
+ * the right-hand side of the text.
+ *
+ * A wide table scrolls inside its own box (BodyTable, marked `data-scroll-x`), so
+ * a match in one of its hidden columns needs that box moved as well.
  */
 function scrollToRange(range: Range) {
   const el = range.startContainer.parentElement;
   if (!el) return;
 
-  const top = el.getBoundingClientRect().top + window.scrollY - getHeaderHeight() - 24;
+  const top = el.getBoundingClientRect().top + window.scrollY - getHeaderHeight() - FLOATING_BAR_CLEARANCE;
   window.scrollTo({ top, behavior: 'smooth' });
+
+  const box = el.closest('[data-scroll-x]');
+  if (!box) return;
+  const left = horizontalScrollToReveal(range.getBoundingClientRect(), box.getBoundingClientRect());
+  if (left) box.scrollBy({ left, behavior: 'smooth' });
 }
 
 /** `--header-h` as a number — the sticky header's height, read fresh each call. */

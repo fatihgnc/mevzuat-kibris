@@ -8,6 +8,8 @@ export default defineConfig({
       '~': fileURLToPath(new URL('./scripts', import.meta.url)),
     },
   },
+  // tsconfig says `preserve` for Next's own compiler; vitest needs JSX compiled.
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts'],
