@@ -13,14 +13,15 @@ import { cn } from '@/lib/utils';
  *
  * The cost of that technique: when the last row is incomplete the gap grows to the
  * size of a cell and the grid's backing shows as one large block. With eight topics
- * (an even number) it went unnoticed; adding a ninth exposed it. Filler cells in
- * the surface colour cover the empties.
+ * (an even number) it went unnoticed; adding a ninth exposed it. A filler in the
+ * surface colour covers the empties. It is one cell as wide as the whole gap, and
+ * it also covers the column line beside the last topic, so the empty end of the
+ * grid carries no lines.
  *
  * Because the column count changes with the breakpoint (2 -> 3), the number of
  * missing cells changes too: nine topics leave one gap in two columns and none in
- * three. The fillers are therefore not fixed but computed separately for each
- * layout and shown only at the breakpoint that needs them. It stays correct on its
- * own when the topic count changes.
+ * three. Each layout therefore gets its own filler, shown only at its breakpoint.
+ * It stays correct on its own when the topic count changes.
  *
  * Ordering is by record count: the user sees the topic with the most content first.
  */
@@ -34,16 +35,8 @@ export function TopicStrip({ counts }: { counts: Record<string, number> }) {
     (a, b) => (counts[b.slug] ?? 0) - (counts[a.slug] ?? 0) || a.sortOrder - b.sortOrder,
   );
 
-  const twoCol = missingCells(topics.length, 2);
-  const threeCol = missingCells(topics.length, 3);
-
-  const fillers = Array.from({ length: Math.max(twoCol, threeCol) }, (_, index) => {
-    const inTwo = index < twoCol;
-    const inThree = index < threeCol;
-    if (inTwo && inThree) return 'block';
-    if (inTwo) return 'block lg:hidden';
-    return 'lg:block';
-  });
+  const inTwoColumns = missingCells(topics.length, 2);
+  const inThreeColumns = missingCells(topics.length, 3);
 
   return (
     <div className="mt-[1px] grid grid-cols-2 gap-[1px] bg-line-soft lg:grid-cols-3">
@@ -66,13 +59,16 @@ export function TopicStrip({ counts }: { counts: Record<string, number> }) {
         </Link>
       ))}
 
-      {/*
-        Two columns from the smallest screen up, three from lg. Each filler opens
-        only at the column count that leaves the gap it covers.
-      */}
-      {fillers.map((visibility, index) => (
-        <div key={index} aria-hidden className={cn('hidden bg-surface', visibility)} />
-      ))}
+      {/* Two columns from the smallest screen up, three from lg. */}
+      {inTwoColumns ? <Filler className="lg:hidden" /> : null}
+      {inThreeColumns ? (
+        <Filler className={cn('hidden lg:block', inThreeColumns === 2 && 'col-span-2')} />
+      ) : null}
     </div>
   );
+}
+
+/** Reaches 1px to its left, over the gap that would otherwise draw a line there. */
+function Filler({ className }: { className: string }) {
+  return <div aria-hidden className={cn('-ml-[1px] bg-surface', className)} />;
 }
