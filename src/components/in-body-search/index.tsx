@@ -229,7 +229,9 @@ export function InBodySearch({ targetId }: { targetId: string }) {
     };
   }, [supported]);
 
-  if (!supported) return null;
+  // Holds the bar's place until the browser has answered `supported`, so the text
+  // below does not jump down when the bar appears.
+  if (!supported) return <div aria-hidden className="h-[calc(2.25rem+2px)] w-full sm:w-auto" />;
 
   function goNext() {
     const ranges = rangesRef.current;
@@ -272,8 +274,18 @@ export function InBodySearch({ targetId }: { targetId: string }) {
 
   return (
     <>
-      <div ref={rowRef}>
-        <Bar {...shared} inputRef={inputRef} />
+      {/*
+       * Full width on a phone: the match count and the clear button appear once
+       * something is typed, and a bar that grew to fit them pushed the page
+       * wider than the screen. Here the input gives up the space instead.
+       */}
+      <div ref={rowRef} className="w-full sm:w-auto">
+        <Bar
+          {...shared}
+          inputRef={inputRef}
+          className="w-full sm:w-fit"
+          inputClassName="flex-1 sm:flex-none"
+        />
       </div>
       {cloneVisible ? (
         <div
@@ -298,10 +310,11 @@ interface BarProps {
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>, focusRef?: RefObject<HTMLInputElement | null>) => void;
   inputRef?: RefObject<HTMLInputElement | null>;
   className?: string;
+  inputClassName?: string;
 }
 
 /** The bar's own markup, shared between the original and its sticky clone — see the module comment for why there are two. */
-function Bar({ query, setQuery, matchCount, activeIndex, goPrev, goNext, clear, onKeyDown, inputRef, className }: BarProps) {
+function Bar({ query, setQuery, matchCount, activeIndex, goPrev, goNext, clear, onKeyDown, inputRef, className, inputClassName }: BarProps) {
   const ownRef = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? ownRef;
 
@@ -316,7 +329,10 @@ function Bar({ query, setQuery, matchCount, activeIndex, goPrev, goNext, clear, 
         onKeyDown={(event) => onKeyDown(event, ref)}
         placeholder="Metinde ara"
         autoComplete="off"
-        className="w-32 min-w-0 border-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-placeholder sm:w-44"
+        className={cn(
+          'w-32 min-w-0 border-0 bg-transparent text-sm text-ink outline-none placeholder:text-ink-placeholder sm:w-44',
+          inputClassName,
+        )}
       />
       {query ? (
         <span className="shrink-0 text-sm tabular-nums text-ink-faint">

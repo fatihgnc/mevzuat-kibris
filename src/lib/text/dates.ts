@@ -45,3 +45,16 @@ export function isDeadlinePassed(deadline: string | Date | null, now = new Date(
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   return end < today;
 }
+
+/** Calendar days since publication, on the gazette's own (Cyprus) calendar. */
+function daysSincePublished(publishedAt: string | Date, now: Date): number {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Nicosia' }).format(now);
+  return Math.round((toDate(today).getTime() - toDate(toIsoDate(publishedAt)).getTime()) / 86_400_000);
+}
+
+const RECENT_DAYS = 3;
+
+/** Published today or in the two days before it. */
+export function isRecentlyPublished(publishedAt: string | Date, now = new Date()): boolean {
+  return daysSincePublished(publishedAt, now) < RECENT_DAYS;
+}

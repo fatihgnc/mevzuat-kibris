@@ -113,7 +113,7 @@ export function LegislationView({ law }: { law: LegislationDetail }) {
       </aside>
 
       <div className="mt-8">
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
             {KIND_META[law.kind].singular} metni
           </h2>

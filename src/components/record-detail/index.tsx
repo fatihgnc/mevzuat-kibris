@@ -17,11 +17,12 @@ import { docTypeLabel, formatRef, refAliases } from '@/lib/constants/doc-types';
 import { TOPICS } from '@/lib/constants/topics';
 import { guideForRecord } from '@/lib/content/guides';
 import { recordHref } from '@/lib/db/queries/shared';
-import { formatDateLong, formatDateShort } from '@/lib/text/dates';
+import { formatDateLong, formatDateShort, isRecentlyPublished } from '@/lib/text/dates';
 import { cn } from '@/lib/utils';
 import type { RecordDetail as RecordDetailType } from '@/types/record';
 
 import { BodyTable } from './body-table';
+import { MissingBodyMessage } from './missing-body-message';
 
 /**
  * The record page body — artboards 1a (text present) and 1g (text missing).
@@ -110,11 +111,12 @@ export function RecordDetail({ record }: { record: RecordDetailType }) {
            * weight, same measure, same everything, so it read as more chrome
            * rather than as the gazette's own words.
            */}
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
               Karar metni
             </h2>
-            <div className="flex items-center gap-4">
+            {/* `contents` on a phone, so the search bar can wrap onto a line of its own. */}
+            <div className="contents sm:flex sm:items-center sm:gap-4">
               <ReportError subject={'Kayıt hatası: ' + (refLabel ?? heading)} />
               {record.bodyMarkdown ? <InBodySearch targetId={BODY_ELEMENT_ID} /> : null}
             </div>
@@ -395,12 +397,10 @@ function BodyTemporarilyUnavailableNotice({ record }: { record: RecordDetailType
   return (
     <div className="overflow-hidden rounded-md border border-line">
       <div className="px-6 pb-6 pt-[22px]">
-        <h2 className="text-3xl font-semibold text-ink">Kararın metni şu an gösterilmiyor</h2>
-        <p className="mt-2 text-lg leading-[1.6] text-ink-body">
-          Şu an gövdeleri düzgün bir şekilde çıkarıp sizlere gösteremiyoruz. Bunun üzerinde
-          çalışıyoruz, sorunu halledip tekrar size sunacağız. O zamana kadar orijinal
-          PDF&apos;ten okumanızı rica ederiz.
-        </p>
+        <MissingBodyMessage
+          publishedAt={record.publishedAt}
+          recentAtRender={isRecentlyPublished(record.publishedAt)}
+        />
         <div className="mt-[18px] flex flex-wrap gap-2.5">
           <a
             href={record.issue.pdfUrl}
