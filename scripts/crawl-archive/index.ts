@@ -1,10 +1,12 @@
 import { SOURCE_BASE_URL } from '../../src/lib/seo/config';
 
+import { extractCoverText } from '../extract-text';
 import { archiveUrl, politeFetch } from '../shared/http';
 import { closeDb, sql } from '../shared/db';
 import { log } from '../shared/logger';
 
-import { parseArchiveHtml, type CrawledIssue } from './parse';
+import { parseArchiveRows, type CrawledIssue, type UndatedIssue } from './parse';
+import { resolveUndated } from './undated';
 
 export type { CrawledIssue } from './parse';
 export { parseTurkishDate, parseIssueNumber, parseArchiveHtml } from './parse';
@@ -44,25 +46,48 @@ async function fetchHtml(url: string): Promise<string> {
  * been stored as 2019. The year is now validated against the requested value
  * rather than against whatever `parseArchiveHtml` stamped on it.
  */
-async function findIssues(year: number): Promise<CrawledIssue[]> {
+async function findIssues(year: number): Promise<{ issues: CrawledIssue[]; undated: UndatedIssue[] }> {
   const url = archiveUrl(year);
   log.info('arşiv sayfası çekiliyor', { year, url });
 
-  const fromArchive = parseArchiveHtml(await fetchHtml(url), year);
-  if (fromArchive.length) return fromArchive;
+  const fromArchive = parseArchiveRows(await fetchHtml(url), year);
+  if (fromArchive.issues.length) return fromArchive;
 
   log.warn('arşiv sayfası boş, ana sayfaya bakılıyor', { year, url });
 
-  const fromHome = parseArchiveHtml(await fetchHtml(SOURCE_BASE_URL + '/'), year).filter(
-    (issue) => issue.publishedAt.startsWith(String(year) + '-'),
-  );
+  const home = parseArchiveRows(await fetchHtml(SOURCE_BASE_URL + '/'), year);
+  const fromHome = {
+    issues: home.issues.filter((issue) => issue.publishedAt.startsWith(String(year) + '-')),
+    // A broken date usually still shows its year; drop the rows that name another one.
+    undated: home.undated.filter((issue) => {
+      const shown = /20\d{2}(?!\d)/.exec(issue.rawDate);
+      return !shown || Number(shown[0]) === year;
+    }),
+  };
 
-  log.info('ana sayfadan bulunan sayı', { year, count: fromHome.length });
+  log.info('ana sayfadan bulunan sayı', { year, count: fromHome.issues.length, undated: fromHome.undated.length });
   return fromHome;
 }
 
-export async function crawlYear(year: number): Promise<{ seen: number; inserted: number; insertedNumbers: number[] }> {
-  const issues = await findIssues(year);
+/** Dates stored on an earlier run, so a lasting typo does not cost a download each time. */
+async function storedDates(year: number, numbers: number[]): Promise<Map<number, string>> {
+  if (!numbers.length) return new Map();
+  const rows = await sql<Array<{ number: number; published_at: string }>>`
+    select number, published_at::text as published_at
+      from issues
+     where year = ${year} and number = any(${numbers}::int[])
+  `;
+  return new Map(rows.map((row) => [row.number, row.published_at]));
+}
+
+export async function crawlYear(year: number): Promise<{
+  seen: number;
+  inserted: number;
+  insertedNumbers: number[];
+  /** Listed by the source but not stored: neither the page nor the PDF gave a date. */
+  unresolved: UndatedIssue[];
+}> {
+  const { issues, undated } = await findIssues(year);
 
   /*
    * Health check — spec 16: if the source site changes its structure, ingest must
@@ -74,6 +99,10 @@ export async function crawlYear(year: number): Promise<{ seen: number; inserted:
       year + ' için hiç sayı bulunamadı. Kaynak sitenin tablo yapısı değişmiş olabilir.',
     );
   }
+
+  const known = await storedDates(year, undated.map((issue) => issue.number));
+  const resolved = await resolveUndated(undated, known, extractCoverText);
+  issues.push(...resolved.issues);
 
   let inserted = 0;
   const insertedNumbers: number[] = [];
@@ -103,7 +132,7 @@ export async function crawlYear(year: number): Promise<{ seen: number; inserted:
   `;
 
   log.info('arşiv taraması bitti', { year, seen: issues.length, inserted });
-  return { seen: issues.length, inserted, insertedNumbers };
+  return { seen: issues.length, inserted, insertedNumbers, unresolved: resolved.unresolved };
 }
 
 async function main() {

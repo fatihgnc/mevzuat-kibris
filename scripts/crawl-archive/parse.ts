@@ -19,6 +19,11 @@ export interface CrawledIssue {
   rawIndexHtml: string;
 }
 
+/** A row with a number and a PDF link whose TARİH cell could not be read. */
+export interface UndatedIssue extends Omit<CrawledIssue, 'publishedAt'> {
+  rawDate: string;
+}
+
 const TR_MONTHS: Record<string, number> = {
   ocak: 1,
   şubat: 2,
@@ -64,6 +69,19 @@ export function parseTurkishDate(raw: string): string | null {
   return null;
 }
 
+/**
+ * Reads the publication date off the PDF cover: "Sayı : 252 ... 30 Aralık 2026,
+ * Çarşamba". The issue number must match, so a wrong PDF never dates an issue.
+ */
+export function parseCoverDate(text: string, number: number): string | null {
+  const cover = text.split('\f')[0]!;
+  const issue = /Sayı\s*:\s*(\d+)/i.exec(cover);
+  if (!issue || Number(issue[1]) !== number) return null;
+
+  const date = /(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)[\s,]+(\d{4})/.exec(cover.slice(issue.index + issue[0].length));
+  return date ? parseTurkishDate(`${date[1]} ${date[2]} ${date[3]}`) : null;
+}
+
 function isoOrNull(year: number, month: number, day: number): string | null {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
@@ -104,8 +122,20 @@ export function parseIssueNumber(raw: string): number | null {
  * The issue number links to the PDF (spec 3.1).
  */
 export function parseArchiveHtml(html: string, year: number): CrawledIssue[] {
+  return parseArchiveRows(html, year).issues;
+}
+
+/**
+ * Same as `parseArchiveHtml`, but also returns the rows whose date is unreadable.
+ * 2026 issue 252 was listed as "30.132.2026" and used to vanish without an error.
+ */
+export function parseArchiveRows(
+  html: string,
+  year: number,
+): { issues: CrawledIssue[]; undated: UndatedIssue[] } {
   const $ = cheerio.load(html);
   const issues: CrawledIssue[] = [];
+  const undated: UndatedIssue[] = [];
 
   $('table tr').each((_, row) => {
     const cells = $(row).find('td');
@@ -116,18 +146,19 @@ export function parseArchiveHtml(html: string, year: number): CrawledIssue[] {
     const number = parseIssueNumber(numberCell.text());
     if (number === null || !link) return;
 
-    const publishedAt = parseTurkishDate(cells.eq(1).text());
-    if (!publishedAt) return;
-
-    issues.push({
+    const issue = {
       year,
       number,
-      publishedAt,
       pdfUrl: absolutize(link),
       // The İÇERİK cell is a flat text dump; it is the backbone of parsing (spec 3.1).
       rawIndexHtml: cells.eq(2).html() ?? cells.eq(2).text(),
-    });
+    };
+
+    const rawDate = cells.eq(1).text().trim();
+    const publishedAt = parseTurkishDate(rawDate);
+    if (publishedAt) issues.push({ ...issue, publishedAt });
+    else undated.push({ ...issue, rawDate });
   });
 
-  return issues;
+  return { issues, undated };
 }

@@ -291,11 +291,11 @@ async function runOcr(
  * Daily ingest handles a handful of issues, so it disappears there; a full
  * re-extraction of the archive is hours rather than minutes.
  */
-async function pdfminerText(path: string, pdfUrl: string): Promise<string | null> {
+async function pdfminerText(path: string, pdfUrl: string, maxPages = 0): Promise<string | null> {
   const script = join(import.meta.dirname, 'pdf_text.py');
   for (const python of ['python3', 'python']) {
     try {
-      const { stdout } = await run(python, [script, path], {
+      const { stdout } = await run(python, [script, path, String(maxPages)], {
         maxBuffer: 128 * 1024 * 1024,
         encoding: 'utf8',
       });
@@ -308,6 +308,26 @@ async function pdfminerText(path: string, pdfUrl: string): Promise<string | null
     }
   }
   return null;
+}
+
+/** The first page's text layer only, no OCR. Even scanned issues carry one on the cover. */
+export async function extractCoverText(pdfUrl: string): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'mk-cover-'));
+  const input = join(dir, 'input.pdf');
+
+  try {
+    const response = await politeFetch(pdfUrl, { timeoutMs: 180_000 });
+    if (!response.ok) throw new Error('PDF indirilemedi: HTTP ' + response.status);
+    await writeFile(input, Buffer.from(await response.arrayBuffer()));
+
+    const viaPdfminer = await pdfminerText(input, pdfUrl, 1);
+    if (viaPdfminer !== null) return viaPdfminer;
+
+    const { stdout } = await run('pdftotext', ['-l', '1', '-layout', '-enc', 'UTF-8', input, '-']);
+    return stdout;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 /**

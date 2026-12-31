@@ -66,6 +66,10 @@ async function main() {
       const crawl = await crawlYear(year);
       issuesSeen = crawl.seen;
       issuesNew = crawl.inserted;
+      for (const issue of crawl.unresolved) {
+        const message = 'Sayının tarihi okunamadı, sayı eklenmedi: ' + issue.rawDate;
+        errors.push(toErrorEntry('crawl-date', message, { year, number: issue.number }));
+      }
     }
 
     /*

@@ -52,6 +52,10 @@ async function main() {
     issuesSeen = crawl.seen;
     issuesNew = crawl.inserted;
     newIssueNumbers = crawl.insertedNumbers;
+    for (const issue of crawl.unresolved) {
+      const message = 'Sayının tarihi okunamadı, sayı eklenmedi: ' + issue.rawDate;
+      errors.push(toErrorEntry('crawl-date', message, { year, number: issue.number }));
+    }
 
     /*
      * Unprocessed issues and the retry queue (spec 7.2) together. Retrying stops
